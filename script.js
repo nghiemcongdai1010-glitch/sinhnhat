@@ -2,33 +2,32 @@
    CẤU HÌNH CÁ NHÂN HÓA — BẠN CHỈ CẦN SỬA TRONG KHỐI CONFIG NÀY
    ========================================================================== */
 const CONFIG = {
-  // 👇 THAY TÊN NGƯỜI NHẬN Ở ĐÂY (VD: "Linh", "Minh Anh", "Casey"...)
+  // 👇 [CHỖ THAY TÊN] Điền tên người nhận ở đây (VD: "Linh", "Minh Anh", "Casey"...)
   recipientName: "Tên Bạn",
 
-  // 👇 THAY TUỔI Ở ĐÂY (VD: "21st", "20th", "18th"...)
+  // 👇 [CHỖ THAY TUỔI] Điền tuổi ở đây (VD: "21st", "20th", "18th"...)
   ageOrdinal: "21st",
 
-  // 👇 THAY NGÀY ĐẾM NGƯỢC & NGÀY SINH NHẬT Ở ĐÂY
+  // 👇 [CHỖ THAY NGÀY] Ngày đếm ngược (29/8) và ngày sinh nhật (30/8)
   dateBefore: "Thứ Sáu, Ngày 29 Tháng 8, Năm 2025",
   dateBirthday: "Thứ Bảy, Ngày 30 Tháng 8, Năm 2025",
 
-  // 👇 THAY ẢNH POLAROID CỦA NGƯỜI NHẬN Ở ĐÂY (2 HOẶC 3 ẢNH)
-  // Điền đường dẫn ảnh (VD: "./assets/anh1.jpg" hoặc link https://...)
-  // Nếu để trống "", web sẽ tự hiện khung ảnh minh họa xinh xắn.
+  // 👇 [CHỖ CHÈN ẢNH] Thay đường dẫn 2–3 ảnh Polaroid của người nhận ở đây
+  // Có thể dùng link ảnh hoặc đường dẫn file local (VD: "./images/anh1.jpg")
+  // Nếu để trống "", web tự hiển thị khung Polaroid placeholder xinh xắn.
   polaroids: [
     { src: "", caption: "sweet moment ✨", emoji: "🌸" },
     { src: "", caption: "happy days 🎂", emoji: "📸" },
-    { src: "", caption: "always shine 💛", emoji: "🌷" }
+    { src: "", caption: "always shine ❤️", emoji: "🌷" }
   ],
 
-  // 👇 THAY LINK NHẠC NỀN (.mp3) Ở ĐÂY NẾU MUỐN DÙNG BÀI HÁT RIÊNG
-  // Ví dụ: "./assets/happy-birthday.mp3"
-  // Nếu để trống "", web sẽ tự phát giai điệu Happy Birthday bằng Web Audio API.
+  // 👇 [CHỖ CHÈN NHẠC] Điền link file nhạc .mp3 nếu muốn phát bài hát riêng
+  // Để trống "" nếu muốn dùng giai điệu Happy Birthday tự phát bằng Web Audio API.
   musicUrl: ""
 };
 
 /* ==========================================================================
-   QUẢN LÝ ÂM THANH (CHỈ PHÁT KHI BẮT ĐẦU TỪ PHẦN 1)
+   QUẢN LÝ ÂM THANH (CHỈ PHÁT KHI BẮT ĐẦU TỪ PHẦN 1 + CÓ NÚT TẮT/MỞ)
    ========================================================================== */
 const AudioEngine = (() => {
   let audioEl = null;
@@ -41,12 +40,11 @@ const AudioEngine = (() => {
   const iconEl = toggleBtn.querySelector(".music-icon");
   const labelEl = toggleBtn.querySelector(".music-label");
 
-  // Nốt nhạc giai điệu Happy Birthday nhẹ nhàng kiểu music-box
   const MELODY = [
-    [392.0, 0.35], [392.0, 0.25], [440.0, 0.6], [392.0, 0.6], [523.25, 0.6], [493.88, 1.1],
-    [392.0, 0.35], [392.0, 0.25], [440.0, 0.6], [392.0, 0.6], [587.33, 0.6], [523.25, 1.1],
+    [392.0, 0.35], [392.0, 0.25], [440.0, 0.6], [392.0, 0.6], [523.25, 0.6], [493.88, 1.05],
+    [392.0, 0.35], [392.0, 0.25], [440.0, 0.6], [392.0, 0.6], [587.33, 0.6], [523.25, 1.05],
     [392.0, 0.35], [392.0, 0.25], [783.99, 0.6], [659.25, 0.6], [523.25, 0.55], [493.88, 0.55], [440.0, 0.9],
-    [698.46, 0.35], [698.46, 0.25], [659.25, 0.6], [523.25, 0.6], [587.33, 0.6], [523.25, 1.3]
+    [698.46, 0.35], [698.46, 0.25], [659.25, 0.6], [523.25, 0.6], [587.33, 0.6], [523.25, 1.25]
   ];
 
   function updateToggleUI() {
@@ -73,14 +71,14 @@ const AudioEngine = (() => {
   }
 
   function scheduleSynthLoop() {
-    if (!audioCtx || !isPlaying) return;
-    let t = audioCtx.currentTime + 0.05;
+    if (!audioCtx || !isPlaying || isMuted) return;
+    const t = audioCtx.currentTime + 0.05;
     let total = 0;
     for (const [freq, dur] of MELODY) {
       playSynthNote(freq, t + total, dur);
       total += dur;
     }
-    loopTimer = setTimeout(scheduleSynthLoop, (total + 0.6) * 1000);
+    loopTimer = setTimeout(scheduleSynthLoop, (total + 0.55) * 1000);
   }
 
   function start() {
@@ -109,15 +107,10 @@ const AudioEngine = (() => {
   function toggleMute() {
     if (!isPlaying) return;
     isMuted = !isMuted;
-    if (audioEl) {
-      audioEl.muted = isMuted;
-    }
+    if (audioEl) audioEl.muted = isMuted;
     if (audioCtx) {
-      if (isMuted) {
-        clearTimeout(loopTimer);
-      } else {
-        scheduleSynthLoop();
-      }
+      if (isMuted) clearTimeout(loopTimer);
+      else scheduleSynthLoop();
     }
     updateToggleUI();
   }
@@ -130,9 +123,6 @@ const AudioEngine = (() => {
   return { start };
 })();
 
-/* ==========================================================================
-   CHUYỂN CẢNH GIỮA 3 PHẦN
-   ========================================================================== */
 function switchPart(partId) {
   document.querySelectorAll(".part").forEach((el) => {
     el.classList.toggle("active", el.id === partId);
@@ -140,10 +130,13 @@ function switchPart(partId) {
 }
 
 /* ==========================================================================
-   PHẦN 1: MÀN MỞ ĐẦU PASTEL
+   PHẦN 1: MỞ ĐẦU (COUNTDOWN HỒNG -> TÍM NHẠT + POLAROID + HỘP QUÀ 3D)
    ========================================================================== */
 const Part1 = (() => {
   const part1El = document.getElementById("part1");
+  const particlesEl = document.getElementById("p1Particles");
+  const diamondWipe = document.getElementById("p1DiamondWipe");
+
   const clockStage = document.getElementById("p1ClockStage");
   const kineticStage = document.getElementById("p1KineticStage");
   const giftStage = document.getElementById("p1GiftStage");
@@ -160,7 +153,8 @@ const Part1 = (() => {
   const carPhotoEl = document.getElementById("p1CarPhoto");
 
   const giftBtn = document.getElementById("p1GiftBtn");
-  const giftCube = document.getElementById("p1GiftCube");
+  const giftBox = document.getElementById("p1GiftBox");
+  const giftBurst = document.getElementById("p1GiftBurst");
   const skipBtn = document.getElementById("p1SkipIntro");
 
   const timers = [];
@@ -174,6 +168,22 @@ const Part1 = (() => {
 
   function clearTimers() {
     while (timers.length) clearTimeout(timers.pop());
+  }
+
+  function buildSparkleParticles() {
+    particlesEl.innerHTML = "";
+    for (let i = 0; i < 24; i++) {
+      const dot = document.createElement("span");
+      dot.className = "p1-particle";
+      const size = 3 + Math.random() * 5;
+      dot.style.width = `${size}px`;
+      dot.style.height = `${size}px`;
+      dot.style.left = `${Math.random() * 100}%`;
+      dot.style.top = `${Math.random() * 100}%`;
+      dot.style.setProperty("--dur", `${3.5 + Math.random() * 4}s`);
+      dot.style.animationDelay = `${Math.random() * 4}s`;
+      particlesEl.appendChild(dot);
+    }
   }
 
   function buildPolaroids() {
@@ -217,22 +227,40 @@ const Part1 = (() => {
 
   function showGiftStage() {
     clearTimers();
+    diamondWipe.classList.add("hidden");
     part1El.classList.remove("theme-sky");
     part1El.classList.add("theme-gift");
     setActiveStage(giftStage);
     skipBtn.classList.add("hidden");
   }
 
+  function triggerGiftBurst() {
+    giftBurst.innerHTML = "";
+    const colors = ["#ef233c", "#ffd166", "#38bdf8", "#f472b6", "#a78bfa", "#ffffff"];
+    for (let i = 0; i < 20; i++) {
+      const dot = document.createElement("span");
+      dot.className = "burst-dot";
+      const angle = (Math.PI * 2 * i) / 20;
+      const dist = 70 + Math.random() * 75;
+      dot.style.background = colors[i % colors.length];
+      dot.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
+      dot.style.setProperty("--ty", `${Math.sin(angle) * dist - 30}px`);
+      giftBurst.appendChild(dot);
+    }
+  }
+
   function startSequence() {
     clearTimers();
     opened = false;
-    giftCube.classList.remove("opening");
+    giftBox.classList.remove("opening");
+    giftBurst.innerHTML = "";
+    diamondWipe.classList.add("hidden");
     part1El.classList.remove("theme-sky", "theme-gift");
     skipBtn.classList.remove("hidden");
 
-    // Reset các phần tử về trạng thái ban đầu
     dateTextEl.textContent = CONFIG.dateBefore;
     dateCircleEl.classList.remove("draw");
+    clockBoxEl.style.display = "inline-flex";
     clockBoxEl.classList.remove("exit");
     minuteDigitEl.textContent = "5";
     birthdayHeroEl.classList.add("hidden");
@@ -240,13 +268,13 @@ const Part1 = (() => {
     weGonnaEl.classList.add("hidden");
     cheerUpEl.classList.add("hidden");
 
+    buildSparkleParticles();
     buildPolaroids();
     setActiveStage(clockStage);
 
-    // Đếm phút 23:55 -> 23:56 -> 23:57 -> 23:58 -> 23:59
-    const minutes = ["6", "7", "8", "9"];
-    minutes.forEach((digit, idx) => {
-      wait(600 + idx * 520, () => {
+    // 23:55 -> 23:59
+    ["6", "7", "8", "9"].forEach((digit, idx) => {
+      wait(580 + idx * 520, () => {
         minuteDigitEl.textContent = digit;
         minuteDigitEl.classList.remove("roll");
         void minuteDigitEl.offsetWidth;
@@ -254,8 +282,8 @@ const Part1 = (() => {
       });
     });
 
-    // Chuyển sang ngày 30/8 + vòng tròn đỏ + chữ HAPPY BIRTHDAY phát sáng + ảnh Polaroid
-    wait(2950, () => {
+    // Chuyển ngày 30/8 + vòng tròn đỏ + chữ HAPPY BIRTHDAY phát sáng + Polaroids
+    wait(2900, () => {
       clockBoxEl.classList.add("exit");
       dateTextEl.textContent = CONFIG.dateBirthday;
       dateCircleEl.classList.add("draw");
@@ -271,80 +299,81 @@ const Part1 = (() => {
       });
     });
 
-    // Hiệu ứng "WE GONNA"
-    wait(6100, () => {
+    // Hiệu ứng "WE GONNA" + "ĐẾN HẾT NGÀY -"
+    wait(6000, () => {
       setActiveStage(kineticStage);
       weGonnaEl.classList.remove("hidden");
       cheerUpEl.classList.add("hidden");
     });
 
-    // Hiệu ứng "SAO KHÔNG VUI LÊN" + nền trời xanh mây
+    // Chuyển hình học kim cương + "SAO KHÔNG VUI LÊN" + xe hơi
     wait(7600, () => {
+      diamondWipe.classList.remove("hidden");
       part1El.classList.add("theme-sky");
       weGonnaEl.classList.add("hidden");
       cheerUpEl.classList.remove("hidden");
+
+      wait(750, () => diamondWipe.classList.add("hidden"));
     });
 
-    // Hiện hộp quà 3D đỏ "congratulations - tap to open"
-    wait(9800, showGiftStage);
+    // Hộp quà 3D đỏ "congratulations - tap to open"
+    wait(9900, showGiftStage);
   }
 
   function handleGiftOpen() {
     if (opened) return;
     opened = true;
 
-    // Nhạc bắt đầu phát từ Phần 1 khi bấm mở hộp quà
+    // Nhạc bắt đầu phát từ Phần 1 khi bấm vào hộp quà
     AudioEngine.start();
-    giftCube.classList.add("opening");
+    giftBox.classList.add("opening");
+    triggerGiftBurst();
 
     setTimeout(() => {
       switchPart("part2");
       Part2.start();
-    }, 620);
+    }, 760);
   }
 
   giftBtn.addEventListener("click", handleGiftOpen);
   skipBtn.addEventListener("click", showGiftStage);
 
-  function resetClockBox() {
-    clockBoxEl.style.display = "inline-flex";
-  }
-
   return {
-    start() {
-      resetClockBox();
-      startSequence();
-    }
+    start: startSequence
   };
 })();
 
 /* ==========================================================================
-   PHẦN 2: PIXEL ART INTERACTIVE (7 MÀN HÌNH RETRO)
+   PHẦN 2: PIXEL ART INTERACTIVE (SÁT TỪNG CHI TIẾT VIDEO PIXEL)
    ========================================================================== */
 const PixelSprites = (() => {
   const PALETTE = {
     ".": null,
     "K": "#1f1826", // viền tối
     "W": "#ffffff", // trắng
-    "S": "#e6edf7", // trắng bóng nhẹ
+    "S": "#dce4f2", // bóng mây nhạt
     "Y": "#ffe066", // vàng vịt / hoa
-    "O": "#ff9f43", // cam mỏ vịt / cà rốt / nhị hoa
-    "B": "#ffb3c6", // má hồng
-    "P": "#ff6b9d", // hồng đậm / trái tim / nơ
+    "G": "#f5c542", // vàng đậm vịt
+    "O": "#ff922b", // cam mỏ vịt / cà rốt / nhị hoa
+    "B": "#ff9ebb", // má hồng
+    "P": "#ff5c93", // hồng đậm / tim / nơ
+    "Q": "#ffb3c8", // hồng thỏ / tai
     "R": "#ef233c", // đỏ ruy băng / nến
-    "G": "#7bd88f", // xanh lá ếch / lá cây / chim xanh
-    "D": "#45a163", // xanh lá đậm
-    "L": "#8ce99a", // xanh lá nhạt
-    "C": "#6cd4ff", // xanh da trời nhạt / viền Cinnamoroll
-    "U": "#4c6ef5", // xanh dương hộp quà
-    "N": "#364fc7", // xanh dương đậm hộp quà
-    "T": "#a0522d", // nâu bánh / nhị hoa
-    "M": "#f7d794", // kem bánh / da hamster
+    "E": "#7bd88f", // xanh lá ếch / lá
+    "D": "#3ea35f", // xanh lá đậm
+    "L": "#9be7a8", // xanh lá sumikko
+    "C": "#56ccf2", // xanh viền Cinnamoroll / mắt
+    "U": "#4361ee", // xanh dương hộp quà 1
+    "N": "#2b42b8", // xanh dương đậm hộp quà 1
+    "Z": "#7209b7", // tím hộp quà 2
+    "X": "#560bad", // tím đậm hộp quà 2
+    "T": "#9c5221", // nâu nhị hoa / bánh
+    "M": "#f7d794", // kem bánh
     "A": "#d97742", // cam nâu hamster
-    "V": "#343040"  // áo hoodie đậm
+    "V": "#343040", // đen xám Kuromi / áo hoodie
+    "H": "#8bd8f8"  // xanh Snoopy ngại ngùng
   };
 
-  // Vẽ ma trận ký tự pixel lên <canvas> sắc nét
   function createCanvas(grid, pixelSize = 5) {
     const rows = grid.length;
     const cols = grid[0].length;
@@ -368,47 +397,49 @@ const PixelSprites = (() => {
     return canvas;
   }
 
-  // Đám mây pixel
+  // Đám mây pixel bồng bềnh
   const CLOUD = [
-    "....WWWWWW..........",
-    "..WWWWWWWWWW........",
-    ".WWWWWWWWWWWW.WWWW..",
-    "WWWWWWWWWWWWWWWWWWW.",
-    "WWWWWWWWWWWWWWWWWWWW",
-    ".SSSSSSSSSSSSSSSSSS."
+    ".....WWWWWW.............",
+    "...WWWWWWWWWW...........",
+    "..WWWWWWWWWWWW...WWWW...",
+    ".WWWWWWWWWWWWWWWWWWWWW..",
+    "WWWWWWWWWWWWWWWWWWWWWWW.",
+    "WWWWWWWWWWWWWWWWWWWWWWWW",
+    ".SSSSSSSSSSSSSSSSSSSSSS."
   ];
 
-  // Bé xanh Sumikko ở góc mây màn 1
+  // Khuôn mặt xanh nhỏ trên mây (màn 1)
   const SUMIKKO = [
     "....KKKKKK....",
-    "..KKGGGGGGKK..",
-    ".KGGGGGGGGGGK.",
-    ".KGGKGGGGKGGK.",
-    ".KGBGGOOGGBGK.",
-    ".KGGGGGGGGGGK.",
-    "..KKGGGGGGKK..",
+    "..KKLLLLLLKK..",
+    ".KLLLLLLLLLLK.",
+    ".KLLKLLLLKLLK.",
+    ".KLBLLOOLLBLK.",
+    ".KLLLLLLLLLLK.",
+    "..KKLLLLLLKK..",
     "....KKKKKK...."
   ];
 
-  // Vịt vàng pixel màn 1
+  // Vịt vàng pixel chi tiết (màn 1)
   const DUCK = [
-    ".....KKKKKK.......",
-    "...KKYYYYYYKK.....",
-    "..KYYYYYYYYYYK....",
-    "..KYKYYYYYYKKOK...",
-    "..KYBYYYYYYKOOOK..",
-    "..KYYYYYYYYYYKK...",
-    "...KKYYYYYYKK.....",
-    "..KYYYYYYYYYYKK...",
-    ".KYYYWYYYYYYYYYK..",
-    ".KYYWWYYYYYYYYYK..",
-    "..KKYYYYYYYYYKK...",
-    "....KKKKKKKKK.....",
-    "....KO....OK......",
-    "...KOO....OOK....."
+    "......KKKKKKK.........",
+    "....KKYYYYYYYKK.......",
+    "...KYYYYYYYYYYYK......",
+    "..KYYKYYYYYYYYKKOK....",
+    "..KYYBYYYYYYYYKOOOK...",
+    "..KYYYYYYYYYYYYKK.....",
+    "...KKYYYYYYYYKK.......",
+    "..KYYYYYYYYYYYYKK.....",
+    ".KYYYWYYYYYYYYYYYK....",
+    ".KYYWWGGGGYYYYYYYK....",
+    ".KYYYYGGGGYYYYYYYK....",
+    "..KKYYYYYYYYYYYKK.....",
+    "....KKKKKKKKKKK.......",
+    ".....KO.....OK........",
+    "....KOO.....OOK......."
   ];
 
-  // Hamster dễ thương màn 2
+  // Hamster dễ thương (màn 2)
   const HAMSTER = [
     "..KK..........KK..",
     ".KAAK........KAAK.",
@@ -422,8 +453,8 @@ const PixelSprites = (() => {
     "..KKKKKKKKKKKKKK.."
   ];
 
-  // Hộp quà xanh ruy băng đỏ (đóng)
-  const GIFT_CLOSED = [
+  // Hộp quà 1: Đỏ - Xanh dương (màn 2)
+  const GIFT_1_CLOSED = [
     "....RRR....RRR....",
     "...RRRRR..RRRRR...",
     "..RRRRRRRRRRRRRR..",
@@ -439,56 +470,87 @@ const PixelSprites = (() => {
     "..KKKKKKKKKKKKKK.."
   ];
 
-  // Hộp quà xanh ruy băng đỏ (mở nắp)
-  const GIFT_OPEN = [
+  const GIFT_1_OPEN = [
     "......PP..PP......",
     ".....PPPPPPPP.....",
     "......PPPPPP......",
     ".......PPPP.......",
-    "..RRRRR....RRRRR..",
-    ".KRRRRRRRRRRRRRRK.",
-    "KUUUUURRRRRRUUUUUK",
+    "............RRRRR.",
+    ".KKKKKKKKK.KRRRRRK",
+    "KUUUUURRRRK.KRRRRK",
+    "KUUUUURRRRK..KKKK.",
+    ".KUUUURRRRK.......",
+    ".KNNNNRRRRK.......",
+    ".KNNNNRRRRK.......",
+    "..KKKKKKKK........"
+  ];
+
+  // Hộp quà 2: Màu khác một chút (Tím - Hồng đỏ) (màn 5)
+  const GIFT_2_CLOSED = [
+    "....PPP....PPP....",
+    "...PPPPP..PPPPP...",
+    "..PPPPPPPPPPPPPP..",
     ".KKKKKKKKKKKKKKKK.",
-    ".KUUUURRRRRRUUUUK.",
-    ".KRRRRRRRRRRRRRRK.",
-    ".KNNNNRRRRRRNNNNK.",
-    ".KNNNNRRRRRRNNNNK.",
+    "KZZZZZPPPPPPZZZZZK",
+    "KZZZZZPPPPPPZZZZZK",
+    ".KKKKKKKKKKKKKKKK.",
+    ".KZZZZPPPPPPZZZZK.",
+    ".KPPPPPPPPPPPPPPK.",
+    ".KZZZZPPPPPPZZZZK.",
+    ".KXXXXPPPPPPXXXXK.",
+    ".KXXXXPPPPPPXXXXK.",
     "..KKKKKKKKKKKKKK.."
   ];
 
-  // Cinnamoroll ôm tim hồng màn 3
+  const GIFT_2_OPEN = [
+    "......RR..RR......",
+    ".....RRRRRRRR.....",
+    "......RRRRRR......",
+    ".......RRRR.......",
+    "............PPPPP.",
+    ".KKKKKKKKK.KPPPPPK",
+    "KZZZZZPPPPK.KPPPPK",
+    "KZZZZZPPPPK..KKKK.",
+    ".KZZZZPPPPK.......",
+    ".KXXXXPPPPK.......",
+    ".KXXXXPPPPK.......",
+    "..KKKKKKKK........"
+  ];
+
+  // Cinnamoroll pixel chi tiết ôm tim hồng (màn 3)
   const CINNAMOROLL = [
-    "........CCCCCCCC........",
-    "......CCWWWWWWWWCC......",
-    ".CCCCCWWWWWWWWWWWWCCCCC.",
-    "CWWWWWWNWWWWWWWWWNWWWWWC",
-    "CWWWWWCKWWWWWWWWKCWWWWWC",
-    "CWWWWWBBWWWWWWWWBBWWWWWC",
-    ".CCCCCWWWWWWWWWWWWCCCCC.",
-    "......CCWWPPPPWWCC......",
-    ".......CWPPPPPPWC.......",
-    ".......CWPPPPPPWC.......",
-    "........CCPPPPCC........",
-    "........CCWWWWCC........",
-    ".........CCCCCC........."
+    ".........CCCCCCCCCC.........",
+    ".......CCWWWWWWWWWWCC.......",
+    "..CCCCCWWWWWWWWWWWWWWCCCCC..",
+    ".CWWWWWWWWWWWWWWWWWWWWWWWWC.",
+    "CWWWWWCCWWWWWWWWWWWWCCWWWWWC",
+    "CWWWWWCWWWWWWWWWWWWWWCWWWWWC",
+    "CWWWWWBWWWWWWKKWWWWWWBWWWWWC",
+    ".CCCCCCWWWWWWWWWWWWWWCCCCCC.",
+    ".......CCWWWWPPPPWWCC.......",
+    "........CWWPPPPPPPPWC.......",
+    "........CWWPPPPPPPPWC.......",
+    ".........CCPPPPPPCC.........",
+    "..........CCWWWWCC..........",
+    "...........CCCCCC..........."
   ];
 
-  // Bánh kem 3 ngọn nến màn 3
+  // Bánh kem 3 ngọn nến (màn 3)
   const CAKE = [
-    "...Y....Y....Y...",
-    "...O....O....O...",
-    "...R....R....R...",
-    "..KKKKKKKKKKKKK..",
-    ".KWWWWWWWWWWWWWK.",
-    ".KWWPWWWPWWWPWWK.",
-    ".KMMMMMMMMMMMMMK.",
-    "KTTTTTTTTTTTTTTTK",
-    "KRRRRRRRRRRRRRRRK",
-    "KMMMMMMMMMMMMMMMK",
-    ".KKKKKKKKKKKKKKK."
+    "....Y....Y....Y....",
+    "....O....O....O....",
+    "....R....R....R....",
+    "..KKKKKKKKKKKKKKK..",
+    ".KWWWWWWWWWWWWWWWK.",
+    ".KWWPWWWPWWWPWWWWK.",
+    ".KMMMMMMMMMMMMMMMK.",
+    "KTTTTTTTTTTTTTTTTTK",
+    "KRRRRRRRRRRRRRRRRRK",
+    "KMMMMMMMMMMMMMMMMMK",
+    ".KKKKKKKKKKKKKKKKK."
   ];
 
-  // Bóng bay pixel (thay màu W/R động)
+  // Bóng bay pixel (4 quả 2 bên màn 3)
   function createBalloon(fillColor, pixelSize = 5) {
     const grid = [
       "..KKKK..",
@@ -520,44 +582,46 @@ const PixelSprites = (() => {
     return canvas;
   }
 
-  // Snoopy cầm hoa hướng dương màn 4
-  const SNOOPY_SUNFLOWER = [
-    "..YYYYY...................",
-    ".YOOOOOY....KKKKKKK.......",
-    "YOOOTOOOY..KWWWWWWWK......",
-    "YOOOTOOOY.KWWWWWWKWWK.....",
-    ".YOOOOOY..KWWWWWWWWWKKK...",
-    "..YYYYY...KWWWWWWWWWWKKK..",
-    "....G......KKWWWWWWKKKK...",
-    "...GGG.......KWWWWK.......",
-    "....G.GGGGGG.KWWWWK.......",
-    "....G.......KWWWWWWK......",
-    "............KWWWWWWK......",
-    "............KWWKKWWK......",
-    "...........KKWWKKWWKK.....",
-    "...........KKKKKKKKKK....."
+  // Snoopy cầm hoa hướng dương (màn 4 - trắng -> xanh ngại ngùng giống video)
+  const SNOOPY_WHITE = [
+    "..YYYYY....................",
+    ".YOOOOOY.....KKKKKKKK......",
+    "YOOOTOOOY...KWWWWWWWWK.....",
+    "YOOOTOOOY..KWWWWWWWKWWK....",
+    ".YOOOOOY...KWWWWWWWWWWKKK..",
+    "..YYYYY....KWWWWWWWWWWWKKK.",
+    "....E.......KKWWWWWWWKKKK..",
+    "...EEE........KWWWWWK......",
+    "....E.EEEEEE..KWWWWWK......",
+    "....E........KWWWWWWWK.....",
+    ".............KWWWWWWWK.....",
+    ".............KWWKKWWWK.....",
+    "............KKWWKKWWKK.....",
+    "............KKKKKKKKKK....."
   ];
 
-  // Kuromi ôm tim hồng màn 6
+  const SNOOPY_BLUSH = SNOOPY_WHITE.map((r) => r.replace(/W/g, "H"));
+
+  // Kuromi pixel mắt tim hồng + đầu lâu hồng trên mũ (màn 6)
   const KUROMI = [
-    ".KKK..........KKK.",
-    "KVVVK........KVVVK",
-    "KVVVVKKKKKKKKVVVVK",
-    ".KVVVVVVPPVVVVVVK.",
-    ".KVVVVVPPPPVVVVVK.",
-    ".KVVKWWWWWWWWKVVK.",
-    "..KKWWPKWWKPWWKK..",
-    "...KWWBBWWBBWWK...",
-    "...KKWWPPPPWWKK...",
-    "....KWWPPPPWWK....",
-    "....KVVPPPPVVKK...",
-    ".....KKVVVVKK....."
+    ".KKK............KKK.",
+    "KVVVK..........KVVVK",
+    "KVVVVKKKKKKKKKKVVVVK",
+    ".KVVVVVVVPPVVVVVVVK.",
+    ".KVVVVVVPPPPVVVVVVK.",
+    ".KVVKWWWWWWWWWWKVVK.",
+    "..KKWWPPKWWKPPWWKK..",
+    "...KWWBBWWWWBBWWK...",
+    "...KKWWWWWWWWWWKK...",
+    "....KVVWWWWWWVVKKPP.",
+    "....KVVVVVVVVVVKP..P",
+    ".....KKVVVVVVKK..PP."
   ];
 
-  // Pháo giấy confetti màn 6
+  // Pháo giấy confetti (màn 6)
   const POPPER_LEFT = [
     "..P..Y..C...",
-    "...R...G....",
+    "...R...E....",
     "....Y.P.....",
     "..OO........",
     ".OYO........",
@@ -565,16 +629,16 @@ const PixelSprites = (() => {
     "KKK........."
   ];
 
-  // Ếch xanh mặc hoodie màn 7
+  // Màn 7 trái: Ếch/Thỏ xanh mặc hoodie
   const FROG_HOODIE = [
     "..KKK......KKK..",
-    ".KGGGK....KGGGK.",
-    ".KGWKGKKKKGWKGK.",
-    "KGGGGGGGGGGGGGGK",
-    "KGGKWWWWWWWWKGGK",
-    "KGGWWKWWWWKWWGGK",
-    "KGGWWBWWWWBWWGGK",
-    ".KGKWWWWWWWWKGK.",
+    ".KEEEK....KEEEK.",
+    ".KEWKEKKKKEWKEK.",
+    "KEEEEEEEEEEEEEEK",
+    "KEEKWWWWWWWWKEEK",
+    "KEEWWKWWWWKWWEEK",
+    "KEEWWBWWWWBWWEEK",
+    ".KEKWWWWWWWWKEK.",
     ".KVVVVVPPVVVVVK.",
     "KWWVVVVVVVVVVWWK",
     "KWWVVVVVVVVVVWWK",
@@ -582,21 +646,21 @@ const PixelSprites = (() => {
     "...KKK....KKK..."
   ];
 
-  // Thỏ hồng cầm cà rốt màn 7
+  // Màn 7 phải: Thỏ hồng cầm cà rốt
   const BUNNY_HOODIE = [
     "..KKK....KKK..",
-    ".KPPPK..KPPPK.",
-    ".KPWPK..KPWPK.",
-    ".KPPPKKKKPPPK.",
-    "KPPPPPPPPPPPPK",
-    "KPPKWWWWWWKPPK",
-    "KPPWKWWWWKWPPK",
-    "KPPWBWWWWBWPPK",
-    "KPPWWGGGGWWPPK",
-    "KPPWWOOOOWWPPK",
-    ".KPWWOOOOOWPK.",
-    ".KPPPPPPPPPPK.",
-    "..KKPP..PPKK.."
+    ".KQQQK..KQQQK.",
+    ".KQWPK..KPWQK.",
+    ".KQQQKKKKQQQK.",
+    "KQQQQQQQQQQQQK",
+    "KQQKWWWWWWKQQK",
+    "KQQWKWWWWKWQQK",
+    "KQQWBWWWWBWQQK",
+    "KQQWWEEEEWWQQK",
+    "KQQWWOOOOWWQQK",
+    ".KQWWOOOOOWQK.",
+    ".KQQQQQQQQQQK.",
+    "..KKQQ..QQKK.."
   ];
 
   return {
@@ -606,11 +670,14 @@ const PixelSprites = (() => {
     SUMIKKO,
     DUCK,
     HAMSTER,
-    GIFT_CLOSED,
-    GIFT_OPEN,
+    GIFT_1_CLOSED,
+    GIFT_1_OPEN,
+    GIFT_2_CLOSED,
+    GIFT_2_OPEN,
     CINNAMOROLL,
     CAKE,
-    SNOOPY_SUNFLOWER,
+    SNOOPY_WHITE,
+    SNOOPY_BLUSH,
     KUROMI,
     POPPER_LEFT,
     FROG_HOODIE,
@@ -622,6 +689,8 @@ const Part2 = (() => {
   const winEl = document.getElementById("p2Window");
   const bodyEl = document.getElementById("p2ScreenContent");
   const backBtn = document.getElementById("p2BackBtn");
+  const minBtn = document.getElementById("p2MinBtn");
+  const closeBtn = document.getElementById("p2CloseBtn");
 
   let currentScreen = 1;
   let typingTimer = null;
@@ -633,8 +702,7 @@ const Part2 = (() => {
     }
   }
 
-  // Hiệu ứng đánh máy cho chữ pixel
-  function typeText(targetEl, fullText, speed = 38, onDone) {
+  function typeText(targetEl, fullText, speed = 36, onDone) {
     stopTyping();
     targetEl.textContent = "";
     let i = 0;
@@ -680,10 +748,10 @@ const Part2 = (() => {
     renderScreen(screenNumber);
   }
 
-  function renderGiftFlow({ headingText, showHamster, nextScreen }) {
+  function renderGiftFlow({ headingText, showHamster, closedSprite, openSprite, nextScreen }) {
     if (showHamster) {
       addClouds([
-        { size: 5, style: { top: "48px", left: "16px" } },
+        { size: 5, style: { top: "48px", left: "14px" } },
         { size: 6, style: { top: "14px", right: "14px" } }
       ]);
     }
@@ -717,7 +785,7 @@ const Part2 = (() => {
       openBtn.remove();
       spriteSlot.innerHTML = "";
 
-      const boxClosed = PixelSprites.createCanvas(PixelSprites.GIFT_CLOSED, 7);
+      const boxClosed = PixelSprites.createCanvas(closedSprite, 7);
       boxClosed.classList.add("px-shake");
       spriteSlot.appendChild(boxClosed);
 
@@ -726,12 +794,11 @@ const Part2 = (() => {
 
       setTimeout(() => {
         spriteSlot.innerHTML = "";
-        const boxOpen = PixelSprites.createCanvas(PixelSprites.GIFT_OPEN, 7);
+        const boxOpen = PixelSprites.createCanvas(openSprite, 7);
         boxOpen.classList.add("px-bob");
         spriteSlot.appendChild(boxOpen);
 
-        const checkBtn = makeBtn("check it out !", () => go(nextScreen));
-        actionWrap.appendChild(checkBtn);
+        actionWrap.appendChild(makeBtn("check it out !", () => go(nextScreen)));
       }, 950);
     });
 
@@ -744,12 +811,12 @@ const Part2 = (() => {
     const name = CONFIG.recipientName;
     const age = CONFIG.ageOrdinal;
 
-    // 1. Vịt vàng pixel + đám mây + "There is a secret..."
+    // Màn 1: Nền vàng nhạt, mây pixel, vịt vàng nhảy, khuôn mặt xanh nhỏ trên mây, "There is a secret..."
     if (num === 1) {
       addClouds([
-        { size: 6, style: { top: "10px", left: "12px" } },
-        { size: 5, style: { top: "68px", right: "24px" } },
-        { size: 7, style: { bottom: "18px", left: "36px" } }
+        { size: 6, style: { top: "10px", left: "10px" } },
+        { size: 5, style: { top: "68px", right: "20px" } },
+        { size: 7, style: { bottom: "16px", left: "32px" } }
       ]);
 
       const sumikko = PixelSprites.createCanvas(PixelSprites.SUMIKKO, 5);
@@ -769,9 +836,9 @@ const Part2 = (() => {
 
       const duckWrap = document.createElement("div");
       duckWrap.style.alignSelf = "flex-end";
-      duckWrap.style.marginRight = "12px";
+      duckWrap.style.marginRight = "14px";
       const duck = PixelSprites.createCanvas(PixelSprites.DUCK, 6);
-      duck.classList.add("px-bob");
+      duck.classList.add("px-duck-jump");
       duckWrap.appendChild(duck);
       center.appendChild(duckWrap);
 
@@ -780,23 +847,25 @@ const Part2 = (() => {
       const btnSlot = document.createElement("div");
       bodyEl.appendChild(btnSlot);
 
-      typeText(msg, "There is a secret...", 48, () => {
+      typeText(msg, "There is a secret...", 46, () => {
         btnSlot.appendChild(makeBtn("next...", () => go(2)));
       });
       return;
     }
 
-    // 2. Màn hình hồng "You have a GIFT!" + nút "open gift?"
+    // Màn 2: Nền hồng, "You have a GIFT !", hộp quà pixel đỏ-xanh
     if (num === 2) {
       renderGiftFlow({
         headingText: "You have a\nGIFT !",
         showHamster: true,
+        closedSprite: PixelSprites.GIFT_1_CLOSED,
+        openSprite: PixelSprites.GIFT_1_OPEN,
         nextScreen: 3
       });
       return;
     }
 
-    // 3. Cinnamoroll + bánh kem + bóng bay + "happy 21st birthday, [Tên]!"
+    // Màn 3: Cinnamoroll pixel + bánh kem + 4 bóng bay 2 bên + "happy 21st birthday, [TÊN]!"
     if (num === 3) {
       const msg = document.createElement("p");
       msg.className = "px-heading";
@@ -811,7 +880,7 @@ const Part2 = (() => {
 
       const leftBalloons = document.createElement("div");
       leftBalloons.style.display = "flex";
-      leftBalloons.style.gap = "4px";
+      leftBalloons.style.gap = "6px";
       leftBalloons.appendChild(PixelSprites.createBalloon("#ef233c", 4));
       leftBalloons.appendChild(PixelSprites.createBalloon("#ffd166", 4));
 
@@ -820,9 +889,9 @@ const Part2 = (() => {
 
       const rightBalloons = document.createElement("div");
       rightBalloons.style.display = "flex";
-      rightBalloons.style.gap = "4px";
+      rightBalloons.style.gap = "6px";
       rightBalloons.appendChild(PixelSprites.createBalloon("#ff922b", 4));
-      rightBalloons.appendChild(PixelSprites.createBalloon("#9775fa", 4));
+      rightBalloons.appendChild(PixelSprites.createBalloon("#7209b7", 4));
 
       bottomRow.appendChild(leftBalloons);
       bottomRow.appendChild(cake);
@@ -838,7 +907,7 @@ const Part2 = (() => {
       return;
     }
 
-    // 4. Snoopy cầm hoa hướng dương
+    // Màn 4: Snoopy pixel cầm hoa hướng dương
     if (num === 4) {
       const msg = document.createElement("p");
       msg.className = "px-heading";
@@ -847,17 +916,25 @@ const Part2 = (() => {
       const center = document.createElement("div");
       center.className = "px-stage-center";
 
-      const snoopy = PixelSprites.createCanvas(PixelSprites.SNOOPY_SUNFLOWER, 7);
-      snoopy.classList.add("px-snoopy-walk");
-      center.appendChild(snoopy);
+      const snoopySlot = document.createElement("div");
+      snoopySlot.className = "px-snoopy-walk";
+      snoopySlot.appendChild(PixelSprites.createCanvas(PixelSprites.SNOOPY_WHITE, 7));
+      center.appendChild(snoopySlot);
       bodyEl.appendChild(center);
+
+      // Chuyển sắc xanh ngại ngùng giống video khi Snoopy bước tới
+      setTimeout(() => {
+        if (currentScreen !== 4) return;
+        snoopySlot.innerHTML = "";
+        snoopySlot.appendChild(PixelSprites.createCanvas(PixelSprites.SNOOPY_BLUSH, 7));
+      }, 950);
 
       const btnSlot = document.createElement("div");
       bodyEl.appendChild(btnSlot);
 
       typeText(
         msg,
-        "huh? what's this ?\nlooks like snoopy\nhas a message !",
+        "huh? what's this?\nlooks like snoopy\nhas a message!",
         38,
         () => {
           btnSlot.appendChild(makeBtn("next...", () => go(5)));
@@ -866,17 +943,19 @@ const Part2 = (() => {
       return;
     }
 
-    // 5. Hộp quà lần 2
+    // Màn 5: Hộp quà lần 2 (màu khác một chút: tím - hồng đỏ)
     if (num === 5) {
       renderGiftFlow({
         headingText: "hmm... it seems like\nyou have a gift\nagain",
         showHamster: false,
+        closedSprite: PixelSprites.GIFT_2_CLOSED,
+        openSprite: PixelSprites.GIFT_2_OPEN,
         nextScreen: 6
       });
       return;
     }
 
-    // 6. Kuromi + pháo giấy + "For the second time, happy 21st birthday, [Tên]!"
+    // Màn 6: Kuromi pixel + pháo giấy + "For the second time, happy 21st birthday, [TÊN]!"
     if (num === 6) {
       const msg = document.createElement("p");
       msg.className = "px-heading";
@@ -914,7 +993,7 @@ const Part2 = (() => {
       return;
     }
 
-    // 7. Màn hình cuối: ếch xanh mặc hoodie + thỏ hồng + lời chúc
+    // Màn 7: Ếch/Thỏ xanh mặc hoodie (trái) + Thỏ hồng (phải) + Lời chúc đầy đủ
     if (num === 7) {
       const pair = document.createElement("div");
       pair.className = "px-row-pair";
@@ -947,7 +1026,7 @@ const Part2 = (() => {
       const fullWish =
         `From me... to you, ${name}\n` +
         `So proud to know you and to be your friend. I hope you have a great year ahead, filled with love, laughter, and all the things that make you happy. You deserve it all!\n` +
-        `Keep shining bright, ${name} 💛`;
+        `Keep shining bright, ${name} ❤️`;
 
       typeText(letterBox, fullWish, 24, () => {
         btnSlot.appendChild(
@@ -961,9 +1040,17 @@ const Part2 = (() => {
   }
 
   backBtn.addEventListener("click", () => {
-    if (currentScreen > 1) {
-      go(currentScreen - 1);
-    }
+    if (currentScreen > 1) go(currentScreen - 1);
+  });
+
+  minBtn.addEventListener("click", () => {
+    winEl.style.transform = "scale(0.96)";
+    setTimeout(() => { winEl.style.transform = ""; }, 180);
+  });
+
+  closeBtn.addEventListener("click", () => {
+    winEl.classList.add("px-shake");
+    setTimeout(() => { winEl.classList.remove("px-shake"); }, 350);
   });
 
   return {
@@ -974,7 +1061,7 @@ const Part2 = (() => {
 })();
 
 /* ==========================================================================
-   PHẦN 3: ENCRYPTED MESSAGE -> ASCII ART BÓ HOA HỒNG CYAN
+   PHẦN 3: MÃ HÓA TERMINAL -> ASCII ART BÓ HOA HỒNG CYAN CHI TIẾT
    ========================================================================== */
 const Part3 = (() => {
   const terminalWrap = document.getElementById("p3Terminal");
@@ -983,42 +1070,43 @@ const Part3 = (() => {
   const finalMsgEl = document.getElementById("p3FinalMsg");
   const replayBtn = document.getElementById("p3ReplayBtn");
 
-  // ASCII Art bó hoa hồng (5 bông hoa + lá + giấy gói + nơ thắt)
+  // ASCII Art bó hoa hồng chi tiết (nhiều bông hoa, lá, thân, giấy gói & nơ) giống video
   const BOUQUET_ART = [
-    "                     .::@@@@@::.                          ",
-    "                   .:@@▓▓███▓▓@@:.                        ",
-    "      .::@@@::.    :@▓███▒▒▒███▓@:     .::@@@::.          ",
-    "    .:@▓█████▓@:.  :@▓█▒░***░▒█▓@:   .:@▓█████▓@:.        ",
-    "    :@▓██▒▒▒██▓@:   :@▓▓▒▒*▒▒▓▓@:    :@▓██▒▒▒██▓@:        ",
-    "    :@▓█▒*#*▒█▓@:    '::@@@@@::'     :@▓█▒*#*▒█▓@:        ",
-    "     '@▓▓▒▒▒▓▓@'   .::@@@::.  \\       '@▓▓▒▒▒▓▓@'         ",
-    "   .::@'@@@@@'::..:@▓█████▓@:. \\    .::@@@@@::.           ",
-    " .:@@▓▓███▓▓@@:. :@▓██▒▒▒██▓@:  \\ .:@@▓▓███▓▓@@:.         ",
-    " :@▓███▒▒▒███▓@: :@▓█▒*#*▒█▓@:   \\:@▓███▒▒▒███▓@:         ",
-    " :@▓█▒░***░▒█▓@:  '@▓▓▒▒▒▓▓@'     :@▓█▒░***░▒█▓@:         ",
-    "  '@▓▓▒▒*▒▒▓▓@'     '@@@@@'   \\    '@▓▓▒▒*▒▒▓▓@'          ",
-    "    '::@@@@@::'    \\    |      \\     '::@@@@@::'          ",
-    "       \\   \\   \\    \\   |   /   /       /   /             ",
-    "    <\\  \\   \\   \\    \\  |  /   /   /   /  />              ",
-    "     \\`--\\   \\   \\   _\\_|_/_  /   /   /--'/               ",
-    "      \\   `\\  \\   \\ /▓▓▓▓▓▓▓\\/   /  /'   /                ",
-    "       \\    `\\ `\\  \\▓▓▓▓▓▓▓▓▓/  /' /'   /                 ",
-    "        \\  ,  `\\ `\\ \\▓▓▓▓▓▓▓/ /' /' ,  /                  ",
-    "         \\/|\\   `\\ `\\\\▓▓▓▓▓//' /'  /|\\/                   ",
-    "          \\| \\    `\\ `\\\\▓//' /'   / |/                    ",
-    "           \\  \\     `\\  |  /'    /  /                     ",
-    "            \\  \\      \\ | /     /  /                      ",
-    "             \\  \\      \\|/     /  /                       ",
-    "              \\  \\     .|.    /  /                        ",
-    "               \\  \\  .-~~~-. /  /                         ",
-    "                \\  \\/ ░░░▒░ \\/ /                          ",
-    "                 \\ (░░(🎀)░░) /                           ",
-    "                  \\ `~\\ | /~'/                            ",
-    "                   \\  / | \\ /                             ",
-    "                    \\/  |  \\/                             ",
-    "                     \\  |  /                              ",
-    "                      \\_|_/                               "
-  ].map((line) => line.replace("🎀", "♥"));
+    "                       .:@@@@@@@@@@:.                       ",
+    "                    .:@@▓██████████▓@@:.                    ",
+    "       .:@@@@@:.    :@▓███▒▒▒▒▒▒▒▒███▓@:     .:@@@@@:.      ",
+    "    .:@▓███████▓@:. :@▓██▒░░****░░▒██▓@:  .:@▓███████▓@:.   ",
+    "   :@▓███▒▒▒▒▒███▓@::@▓█▒░*#@##@#*░▒█▓@: :@▓███▒▒▒▒▒███▓@:  ",
+    "   :@▓██▒░***░▒██▓@: '@▓▓▒▒▒****▒▒▒▓▓@'  :@▓██▒░***░▒██▓@:  ",
+    "    '@▓▓▒▒*#*▒▒▓▓@'    '::@@@@@@@@::'     '@▓▓▒▒*#*▒▒▓▓@'   ",
+    "  .::@'@@@@@@@@@'::. .:@@▓████████▓@@:. .::'@@@@@@@@@'@::.  ",
+    ".:@▓███████▓@:.  \\  :@▓███▒▒▒▒▒▒███▓@:  /  .:@▓███████▓@:.  ",
+    ":@▓███▒▒▒███▓@:   \\ :@▓██▒░****░▒██▓@: /   :@▓███▒▒▒███▓@:  ",
+    ":@▓██▒***▒██▓@:    \\ '@▓▓▒▒*#*▒▒▓▓@'  /    :@▓██▒***▒██▓@:  ",
+    " '@▓▓▒▒▒▓▓@'   \\    \\  '::@@@@@@::'  /    /   '@▓▓▒▒▒▓▓@'   ",
+    "   '::@@@::'    \\    \\      ||      /    /     '::@@@::'    ",
+    "      \\   \\      \\   _\\___  ||  ___/_   /      /   /        ",
+    "   <\\\\ \\   \\      \\ /▒▒▒▒▒\\ || /▒▒▒▒▒\\ /      /   / //>     ",
+    "    \\`--\\   \\   _\\_|▒▒▒▒▒▒| || |▒▒▒▒▒▒|_/_   /   /--'/      ",
+    "     \\   `\\  \\ /▓▓▓▓▓▓▓▓▓▓\\ || /▓▓▓▓▓▓▓▓▓▓\\ /  /'   /       ",
+    "      \\    `\\ `\\▓▓▓▓▓▓▓▓▓▓▓\\||/▓▓▓▓▓▓▓▓▓▓▓/' /'    /        ",
+    "       \\  ,  `\\ `\\▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓/' /'  ,  /         ",
+    "        \\/|\\   `\\ `\\▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓/' /'   /|\\/          ",
+    "         \\| \\    `\\ `\\▓▓▓▓▓▓▓▓▓▓▓▓▓▓/' /'    / |/           ",
+    "          \\  \\     `\\ `\\▓▓▓▓▓▓▓▓▓▓/' /'     /  /            ",
+    "           \\  \\      `\\  \\  ||  /  /'      /  /             ",
+    "            \\  \\       `\\ \\ || / /'       /  /              ",
+    "             \\  \\        `\\ || /'        /  /               ",
+    "              \\  \\     .---\\||/---.     /  /                ",
+    "               \\  \\   / ░░░░||░░░░ \\   /  /                 ",
+    "                \\  \\ ( ░░( ▓██▓ )░░ ) /  /                  ",
+    "                 \\  \\ `~~~/ || \\~~~' /  /                   ",
+    "                  \\  \\   /  ||  \\   /  /                    ",
+    "                   \\  \\ /   ||   \\ /  /                     ",
+    "                    \\  V    ||    V  /                      ",
+    "                     \\      ||      /                       ",
+    "                      \\_____||_____/                        "
+  ];
 
   const ROWS = BOUQUET_ART.length;
   const COLS = Math.max(...BOUQUET_ART.map((l) => l.length));
@@ -1052,7 +1140,7 @@ const Part3 = (() => {
         } else if (useRoseColors && ch !== " ") {
           const cls = r <= 12 ? "rose-flower" : "rose-stem";
           html += `<span class="${cls}">${escapeHtml(ch)}</span>`;
-        } else if (ch !== " " && Math.random() < 0.015 && !useRoseColors) {
+        } else if (ch !== " " && Math.random() < 0.018 && !useRoseColors) {
           html += `<span class="glow-hot">${escapeHtml(ch)}</span>`;
         } else {
           html += escapeHtml(ch);
@@ -1066,7 +1154,7 @@ const Part3 = (() => {
   function startStreaming() {
     cancelAnimationFrame(animHandle);
     state = "streaming";
-    promptRow.classList.add("hidden");
+    promptRow.classList.remove("hidden");
     finalMsgEl.classList.add("hidden");
     finalMsgEl.textContent = "";
     replayBtn.classList.add("hidden");
@@ -1078,10 +1166,9 @@ const Part3 = (() => {
     function stepStream() {
       if (state !== "streaming") return;
 
-      // In tốc độ nhanh nhiều ký tự mỗi frame như terminal đang mã hóa
-      const batch = 26;
+      const batch = 32;
       for (let k = 0; k < batch && cursor < total; k++) {
-        currentChars[cursor] = Math.random() < 0.09 ? " " : randomGlyph();
+        currentChars[cursor] = Math.random() < 0.08 ? " " : randomGlyph();
         cursor++;
       }
 
@@ -1091,7 +1178,6 @@ const Part3 = (() => {
         animHandle = requestAnimationFrame(stepStream);
       } else {
         state = "ready";
-        promptRow.classList.remove("hidden");
         terminalWrap.focus();
         shimmerLoop();
       }
@@ -1100,13 +1186,12 @@ const Part3 = (() => {
     animHandle = requestAnimationFrame(stepStream);
   }
 
-  // Giữ hiệu ứng lấp lánh nhẹ trong lúc chờ người dùng nhấn Enter
   let lastShimmer = 0;
   function shimmerLoop(ts = 0) {
     if (state !== "ready") return;
-    if (ts - lastShimmer > 95) {
+    if (ts - lastShimmer > 90) {
       lastShimmer = ts;
-      for (let i = 0; i < 24; i++) {
+      for (let i = 0; i < 28; i++) {
         const idx = Math.floor(Math.random() * currentChars.length);
         currentChars[idx] = Math.random() < 0.08 ? " " : randomGlyph();
       }
@@ -1122,17 +1207,17 @@ const Part3 = (() => {
     promptRow.classList.add("hidden");
 
     const startTime = performance.now();
-    const duration = 3000;
+    const duration = 3100;
     const total = ROWS * COLS;
 
-    // Tạo thời điểm khóa ký tự theo làn sóng từ trên xuống + độ ngẫu nhiên tự nhiên
+    // Khóa từ từ các ký tự từ trên xuống kết hợp nhiễu ngẫu nhiên như hiệu ứng giải mã
     lockTimes = new Array(total);
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
         const idx = r * COLS + c;
-        const progressBase = (r / ROWS) * 0.55;
-        const jitter = Math.random() * 0.45;
-        lockTimes[idx] = (progressBase + jitter) * duration;
+        const wave = (r / ROWS) * 0.56;
+        const jitter = Math.random() * 0.44;
+        lockTimes[idx] = (wave + jitter) * duration;
       }
     }
 
@@ -1185,15 +1270,17 @@ const Part3 = (() => {
   }
 
   window.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && state === "ready") {
+    if (e.key === "Enter" && (state === "streaming" || state === "ready")) {
       e.preventDefault();
+      state = "ready";
       startDecryption();
     }
   });
 
   terminalWrap.addEventListener("click", (e) => {
     if (e.target === replayBtn) return;
-    if (state === "ready") {
+    if (state === "streaming" || state === "ready") {
+      state = "ready";
       startDecryption();
     }
   });
@@ -1205,15 +1292,10 @@ const Part3 = (() => {
   });
 
   return {
-    start() {
-      startStreaming();
-    }
+    start: startStreaming
   };
 })();
 
-/* ==========================================================================
-   KHỞI CHẠY ỨNG DỤNG TỪ PHẦN 1
-   ========================================================================== */
 window.addEventListener("DOMContentLoaded", () => {
   Part1.start();
 });
