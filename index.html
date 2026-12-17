@@ -16,36 +16,44 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Nút điều khiển nhạc nổi (chỉ hiện sau khi nhạc bắt đầu phát ở Phần 1) -->
-  <button id="musicToggle" class="music-toggle hidden" aria-label="Bật/Tắt nhạc">
+  <!-- Nút bật/tắt nhạc nổi (chỉ hiện khi nhạc bắt đầu từ Phần 1) -->
+  <button id="musicToggle" class="music-toggle hidden" type="button" aria-label="Bật/Tắt nhạc">
     <span class="music-icon">🎵</span>
     <span class="music-label">Playing</span>
   </button>
 
   <!-- =========================================================
-       PHẦN 1: MÀN MỞ ĐẦU (PASTEL COUNTDOWN + POLAROID + 3D GIFT)
+       PHẦN 1: MỞ ĐẦU (COPY SÁT VIDEO COUNTDOWN HỒNG)
        ========================================================= -->
-  <section id="part1" class="part active" aria-label="Phần 1: Màn mở đầu">
-    <!-- Nền mây & sao pastel -->
-    <div class="p1-bg" id="p1Bg">
+  <section id="part1" class="part active" aria-label="Phần 1: Mở đầu">
+    <!-- Nền mây + sao pastel + hạt lấp lánh -->
+    <div class="p1-bg">
       <div class="p1-cloud c1"></div>
       <div class="p1-cloud c2"></div>
       <div class="p1-cloud c3"></div>
       <div class="p1-cloud c4"></div>
+      <div class="p1-bg-star bs1">★</div>
+      <div class="p1-bg-star bs2">★</div>
       <div class="p1-star s1">✦</div>
       <div class="p1-star s2">✦</div>
       <div class="p1-star s3">✧</div>
       <div class="p1-star s4">✦</div>
+      <div id="p1Particles" class="p1-particles"></div>
+    </div>
+
+    <!-- Màn chuyển hình học kim cương giống video -->
+    <div id="p1DiamondWipe" class="p1-diamond-wipe hidden">
+      <div class="diamond-band"></div>
+      <div class="diamond-band b2"></div>
     </div>
 
     <!-- Cảnh 1A & 1B: Đồng hồ 23:55 -> 23:59 -> Ngày 30/8 + HAPPY BIRTHDAY + Polaroids -->
     <div id="p1ClockStage" class="p1-stage active">
       <div class="p1-date-wrap">
         <p id="p1DateText" class="p1-date-text"></p>
-        <!-- Vòng tròn đỏ vẽ tay quanh ngày sinh nhật -->
-        <svg id="p1DateCircle" class="p1-date-circle" viewBox="0 0 360 72" fill="none">
+        <svg id="p1DateCircle" class="p1-date-circle" viewBox="0 0 380 76" fill="none">
           <path
-            d="M22,38 C16,14 96,6 196,8 C295,10 348,20 344,39 C340,59 266,66 172,64 C78,62 12,51 24,28"
+            d="M22,40 C16,14 98,6 202,8 C306,10 364,21 360,41 C356,62 276,69 178,67 C80,65 12,53 26,28"
             stroke="#ef233c"
             stroke-width="4.5"
             stroke-linecap="round"
@@ -53,7 +61,7 @@
         </svg>
       </div>
 
-      <!-- Khung đồng hồ đếm ngược -->
+      <!-- Khung đồng hồ digital lớn -->
       <div id="p1ClockBox" class="p1-clock-box">
         <span class="p1-digit">2</span>
         <span class="p1-digit">3</span>
@@ -64,7 +72,7 @@
         </span>
       </div>
 
-      <!-- Chữ HAPPY BIRTHDAY phát sáng (hiện khi sang 30/8) -->
+      <!-- Chữ HAPPY BIRTHDAY phát sáng -->
       <div id="p1BirthdayHero" class="p1-birthday-hero hidden">
         <div class="p1-sparkle sp-left">✦</div>
         <div class="p1-sparkle sp-right">✦</div>
@@ -74,15 +82,19 @@
         </h1>
       </div>
 
-      <!-- 3 ảnh Polaroid xuất hiện xung quanh -->
+      <!-- 3 tấm ảnh Polaroid xoay nghiêng nhẹ -->
       <div id="p1Polaroids" class="p1-polaroids hidden"></div>
     </div>
 
-    <!-- Cảnh 1C: Hiệu ứng chữ "WE GONNA" + "SAO KHÔNG VUI LÊN" -->
+    <!-- Cảnh 1C: WE GONNA + ĐẾN HẾT NGÀY + SAO KHÔNG VUI LÊN + Xe hơi -->
     <div id="p1KineticStage" class="p1-stage">
       <div id="p1WeGonna" class="p1-kinetic-phrase hidden">
-        <div class="p1-word-sticker blue-pop">WE</div>
-        <div class="p1-word-sticker pink-pop">GONNA</div>
+        <div class="p1-wegonna-row">
+          <span class="p1-word-sticker blue-pop">WE</span>
+          <span class="p1-mini-cake">🎂</span>
+          <span class="p1-word-sticker pink-pop">GONNA</span>
+        </div>
+        <p class="p1-sub-kinetic">ĐẾN HẾT NGÀY -</p>
       </div>
 
       <div id="p1CheerUp" class="p1-kinetic-phrase hidden">
@@ -92,6 +104,7 @@
           <span class="p1-bubble purple">VUI LÊN</span>
         </div>
         <div class="p1-car-scene">
+          <div class="p1-tree-cloud"></div>
           <div class="p1-car">
             <div class="p1-car-window" id="p1CarPhoto"></div>
             <div class="p1-car-body">
@@ -105,67 +118,82 @@
       </div>
     </div>
 
-    <!-- Cảnh 1D: Hộp quà 3D đỏ "congratulations - tap to open" -->
+    <!-- Cảnh 1D: Hộp quà 3D đỏ có nắp mở & dây ruy băng bay -->
     <div id="p1GiftStage" class="p1-stage">
       <h2 class="p1-congrats-title">congratulations</h2>
 
-      <button id="p1GiftBtn" class="p1-gift-3d-wrap" aria-label="Mở hộp quà để tiếp tục">
+      <button id="p1GiftBtn" class="p1-gift-3d-wrap" type="button" aria-label="Bấm để mở hộp quà">
         <div class="gift-3d-scene">
-          <div class="gift-3d-cube" id="p1GiftCube">
-            <div class="cube-face front"><span class="ribbon-v"></span><span class="ribbon-h"></span></div>
-            <div class="cube-face back"><span class="ribbon-v"></span><span class="ribbon-h"></span></div>
-            <div class="cube-face right"><span class="ribbon-v"></span><span class="ribbon-h"></span></div>
-            <div class="cube-face left"><span class="ribbon-v"></span><span class="ribbon-h"></span></div>
-            <div class="cube-face top">
-              <span class="ribbon-v"></span>
-              <span class="ribbon-h"></span>
-              <span class="bow-loop bow-l"></span>
-              <span class="bow-loop bow-r"></span>
+          <div class="gift-3d-box" id="p1GiftBox">
+            <!-- Thân hộp 3D -->
+            <div class="gift-body-cube">
+              <div class="cube-face front"><span class="ribbon-v"></span><span class="ribbon-h"></span></div>
+              <div class="cube-face back"><span class="ribbon-v"></span><span class="ribbon-h"></span></div>
+              <div class="cube-face right"><span class="ribbon-v"></span><span class="ribbon-h"></span></div>
+              <div class="cube-face left"><span class="ribbon-v"></span><span class="ribbon-h"></span></div>
+              <div class="cube-face bottom"></div>
             </div>
-            <div class="cube-face bottom"></div>
+
+            <!-- Nắp hộp 3D + ruy băng bay tách rời để mở nắp thật -->
+            <div class="gift-lid-cube">
+              <div class="lid-face lid-top">
+                <span class="ribbon-v"></span>
+                <span class="ribbon-h"></span>
+                <span class="bow-loop bow-l"></span>
+                <span class="bow-loop bow-r"></span>
+                <span class="bow-tail tail-l"></span>
+                <span class="bow-tail tail-r"></span>
+              </div>
+              <div class="lid-face lid-front"><span class="ribbon-v"></span></div>
+              <div class="lid-face lid-back"><span class="ribbon-v"></span></div>
+              <div class="lid-face lid-right"><span class="ribbon-v"></span></div>
+              <div class="lid-face lid-left"><span class="ribbon-v"></span></div>
+            </div>
           </div>
         </div>
+
+        <div id="p1GiftBurst" class="p1-gift-burst"></div>
         <span class="p1-tap-hint">tap to open</span>
       </button>
     </div>
 
-    <!-- Nút nhỏ bỏ qua animation để tới thẳng hộp quà nếu muốn -->
+    <!-- Nút nhỏ bỏ qua animation nếu muốn tới thẳng hộp quà -->
     <button id="p1SkipIntro" class="p1-skip-btn" type="button">skip intro ›</button>
   </section>
 
   <!-- =========================================================
-       PHẦN 2: PIXEL ART INTERACTIVE (7 MÀN HÌNH RETRO)
+       PHẦN 2: PIXEL ART (WINDOWS 95 / RETRO PIXEL WINDOW)
        ========================================================= -->
-  <section id="part2" class="part" aria-label="Phần 2: Pixel Art Interactive">
+  <section id="part2" class="part" aria-label="Phần 2: Pixel Art">
     <div class="p2-backdrop">
       <div id="p2Window" class="pixel-window screen-1">
-        <!-- Thanh tiêu đề cửa sổ retro -->
+        <!-- Thanh tiêu đề kiểu Windows 95 / pixel retro -->
         <div class="pixel-topbar">
           <button id="p2BackBtn" class="px-ctrl px-back hidden" type="button" title="Quay lại">←</button>
           <div class="px-win-actions">
-            <button class="px-ctrl px-min" type="button" aria-label="Thu nhỏ">-</button>
-            <button class="px-ctrl px-close" type="button" aria-label="Đóng">×</button>
+            <button id="p2MinBtn" class="px-ctrl px-min" type="button" aria-label="Thu nhỏ">-</button>
+            <button id="p2CloseBtn" class="px-ctrl px-close" type="button" aria-label="Đóng">×</button>
           </div>
         </div>
 
-        <!-- Nội dung từng màn hình pixel sẽ được render gọn gàng ở đây -->
         <div id="p2ScreenContent" class="pixel-body"></div>
       </div>
     </div>
   </section>
 
   <!-- =========================================================
-       PHẦN 3: ENCRYPTED MESSAGE -> ASCII ROSE BOUQUET
+       PHẦN 3: MÃ HÓA (ENCRYPTED MESSAGE -> ASCII ROSE BOUQUET)
        ========================================================= -->
   <section id="part3" class="part" aria-label="Phần 3: Encrypted Message">
     <div id="p3Terminal" class="terminal-wrap" tabindex="0">
       <pre id="p3Grid" class="terminal-grid" aria-live="polite"></pre>
 
-      <div id="p3PromptRow" class="terminal-prompt hidden">
+      <p id="p3FinalMsg" class="terminal-final-msg hidden"></p>
+
+      <!-- Dòng dưới cùng cố định: Hit Enter To Decrypt... -->
+      <div id="p3PromptRow" class="terminal-prompt">
         <span class="prompt-text">Hit Enter To Decrypt...</span><span class="term-cursor">█</span>
       </div>
-
-      <p id="p3FinalMsg" class="terminal-final-msg hidden"></p>
 
       <button id="p3ReplayBtn" class="terminal-replay hidden" type="button">↻ Replay</button>
     </div>
