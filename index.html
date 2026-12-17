@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday 🎂</title>
+
+  <!-- Google Fonts: Fredoka (Part 1), Press Start 2P & Silkscreen (Part 2), JetBrains Mono (Part 3) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@400;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Nút điều khiển nhạc nổi (chỉ hiện sau khi nhạc bắt đầu phát ở Phần 1) -->
+  <button id="musicToggle" class="music-toggle hidden" aria-label="Bật/Tắt nhạc">
+    <span class="music-icon">🎵</span>
+    <span class="music-label">Playing</span>
+  </button>
+
+  <!-- =========================================================
+       PHẦN 1: MÀN MỞ ĐẦU (PASTEL COUNTDOWN + POLAROID + 3D GIFT)
+       ========================================================= -->
+  <section id="part1" class="part active" aria-label="Phần 1: Màn mở đầu">
+    <!-- Nền mây & sao pastel -->
+    <div class="p1-bg" id="p1Bg">
+      <div class="p1-cloud c1"></div>
+      <div class="p1-cloud c2"></div>
+      <div class="p1-cloud c3"></div>
+      <div class="p1-cloud c4"></div>
+      <div class="p1-star s1">✦</div>
+      <div class="p1-star s2">✦</div>
+      <div class="p1-star s3">✧</div>
+      <div class="p1-star s4">✦</div>
+    </div>
+
+    <!-- Cảnh 1A & 1B: Đồng hồ 23:55 -> 23:59 -> Ngày 30/8 + HAPPY BIRTHDAY + Polaroids -->
+    <div id="p1ClockStage" class="p1-stage active">
+      <div class="p1-date-wrap">
+        <p id="p1DateText" class="p1-date-text"></p>
+        <!-- Vòng tròn đỏ vẽ tay quanh ngày sinh nhật -->
+        <svg id="p1DateCircle" class="p1-date-circle" viewBox="0 0 360 72" fill="none">
+          <path
+            d="M22,38 C16,14 96,6 196,8 C295,10 348,20 344,39 C340,59 266,66 172,64 C78,62 12,51 24,28"
+            stroke="#ef233c"
+            stroke-width="4.5"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+
+      <!-- Khung đồng hồ đếm ngược -->
+      <div id="p1ClockBox" class="p1-clock-box">
+        <span class="p1-digit">2</span>
+        <span class="p1-digit">3</span>
+        <span class="p1-colon">:</span>
+        <span class="p1-digit">5</span>
+        <span class="p1-minute-slot">
+          <span id="p1MinuteDigit" class="p1-digit">5</span>
+        </span>
+      </div>
+
+      <!-- Chữ HAPPY BIRTHDAY phát sáng (hiện khi sang 30/8) -->
+      <div id="p1BirthdayHero" class="p1-birthday-hero hidden">
+        <div class="p1-sparkle sp-left">✦</div>
+        <div class="p1-sparkle sp-right">✦</div>
+        <h1 class="p1-hb-title">
+          <span>HAPPY</span>
+          <span>BIRTHDAY</span>
+        </h1>
+      </div>
+
+      <!-- 3 ảnh Polaroid xuất hiện xung quanh -->
+      <div id="p1Polaroids" class="p1-polaroids hidden"></div>
+    </div>
+
+    <!-- Cảnh 1C: Hiệu ứng chữ "WE GONNA" + "SAO KHÔNG VUI LÊN" -->
+    <div id="p1KineticStage" class="p1-stage">
+      <div id="p1WeGonna" class="p1-kinetic-phrase hidden">
+        <div class="p1-word-sticker blue-pop">WE</div>
+        <div class="p1-word-sticker pink-pop">GONNA</div>
+      </div>
+
+      <div id="p1CheerUp" class="p1-kinetic-phrase hidden">
+        <div class="p1-cheer-lines">
+          <span class="p1-bubble pink">SAO</span>
+          <span class="p1-bubble blue">KHÔNG</span>
+          <span class="p1-bubble purple">VUI LÊN</span>
+        </div>
+        <div class="p1-car-scene">
+          <div class="p1-car">
+            <div class="p1-car-window" id="p1CarPhoto"></div>
+            <div class="p1-car-body">
+              <span class="p1-headlight"></span>
+              <span class="p1-headlight"></span>
+            </div>
+            <div class="p1-wheel w-left"></div>
+            <div class="p1-wheel w-right"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cảnh 1D: Hộp quà 3D đỏ "congratulations - tap to open" -->
+    <div id="p1GiftStage" class="p1-stage">
+      <h2 class="p1-congrats-title">congratulations</h2>
+
+      <button id="p1GiftBtn" class="p1-gift-3d-wrap" aria-label="Mở hộp quà để tiếp tục">
+        <div class="gift-3d-scene">
+          <div class="gift-3d-cube" id="p1GiftCube">
+            <div class="cube-face front"><span class="ribbon-v"></span><span class="ribbon-h"></span></div>
+            <div class="cube-face back"><span class="ribbon-v"></span><span class="ribbon-h"></span></div>
+            <div class="cube-face right"><span class="ribbon-v"></span><span class="ribbon-h"></span></div>
+            <div class="cube-face left"><span class="ribbon-v"></span><span class="ribbon-h"></span></div>
+            <div class="cube-face top">
+              <span class="ribbon-v"></span>
+              <span class="ribbon-h"></span>
+              <span class="bow-loop bow-l"></span>
+              <span class="bow-loop bow-r"></span>
+            </div>
+            <div class="cube-face bottom"></div>
+          </div>
+        </div>
+        <span class="p1-tap-hint">tap to open</span>
+      </button>
+    </div>
+
+    <!-- Nút nhỏ bỏ qua animation để tới thẳng hộp quà nếu muốn -->
+    <button id="p1SkipIntro" class="p1-skip-btn" type="button">skip intro ›</button>
+  </section>
+
+  <!-- =========================================================
+       PHẦN 2: PIXEL ART INTERACTIVE (7 MÀN HÌNH RETRO)
+       ========================================================= -->
+  <section id="part2" class="part" aria-label="Phần 2: Pixel Art Interactive">
+    <div class="p2-backdrop">
+      <div id="p2Window" class="pixel-window screen-1">
+        <!-- Thanh tiêu đề cửa sổ retro -->
+        <div class="pixel-topbar">
+          <button id="p2BackBtn" class="px-ctrl px-back hidden" type="button" title="Quay lại">←</button>
+          <div class="px-win-actions">
+            <button class="px-ctrl px-min" type="button" aria-label="Thu nhỏ">-</button>
+            <button class="px-ctrl px-close" type="button" aria-label="Đóng">×</button>
+          </div>
+        </div>
+
+        <!-- Nội dung từng màn hình pixel sẽ được render gọn gàng ở đây -->
+        <div id="p2ScreenContent" class="pixel-body"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       PHẦN 3: ENCRYPTED MESSAGE -> ASCII ROSE BOUQUET
+       ========================================================= -->
+  <section id="part3" class="part" aria-label="Phần 3: Encrypted Message">
+    <div id="p3Terminal" class="terminal-wrap" tabindex="0">
+      <pre id="p3Grid" class="terminal-grid" aria-live="polite"></pre>
+
+      <div id="p3PromptRow" class="terminal-prompt hidden">
+        <span class="prompt-text">Hit Enter To Decrypt...</span><span class="term-cursor">█</span>
+      </div>
+
+      <p id="p3FinalMsg" class="terminal-final-msg hidden"></p>
+
+      <button id="p3ReplayBtn" class="terminal-replay hidden" type="button">↻ Replay</button>
+    </div>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>
